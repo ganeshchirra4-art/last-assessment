@@ -7,7 +7,7 @@ const Layout = () => {
   const [search, setSearch] = useState("");
 
   return (
-    <div className='h-full'>
+    <div className='h-full bg-green-200'>
 
       <div className='top-0 sticky'>
         <Navbar search={search} setSearch={setSearch} />

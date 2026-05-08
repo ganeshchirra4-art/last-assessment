@@ -4,9 +4,8 @@ import { useOutletContext } from 'react-router-dom'
 
 const Home = () => {
 
-    const [data, setData] = useState([]);
-    const [filteredData, setFilteredData] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(false);
 
     const { search } = useOutletContext();
 
@@ -19,12 +18,13 @@ const Home = () => {
             let a = await fetch('https://dummyjson.com/carts');
             let b = await a.json();
 
-            setData(b.carts);
-            setFilteredData(b.carts);
+            // Flatten all products
+            const allProducts = b.carts.flatMap((cart) => cart.products);
 
             setTimeout(() => {
+                setProducts(allProducts);
                 setLoading(false);
-            }, 800);
+            }, 2000);
 
         } catch (error) {
             console.log(error);
@@ -35,71 +35,36 @@ const Home = () => {
         getData();
     }, []);
 
-    useEffect(() => {
-
-        setLoading(true);
-
-        const timer = setTimeout(() => {
-
-            const filtered = data.map((each) => ({
-                ...each,
-                products: each.products.filter((items) =>
-                    items.title
-                        .toLowerCase()
-                        .includes(search.toLowerCase())
-                )
-            }));
-
-            setFilteredData(filtered);
-
-            setLoading(false);
-
-        }, 2000);
-
-        return () => clearTimeout(timer);
-
-    }, [search, data]);
+    // Filter products
+    const filteredProducts = products.filter((item) =>
+        item.title.toLowerCase().includes(search.toLowerCase())
+    );
 
     return (
 
-        <div>
+        <div className='p-10'>
 
             {
                 loading ? (
 
                     <div className='flex justify-center items-center h-screen'>
-                        <h1 className='text-4xl font-bold animate-pulse'>
-                            Loading...
-                        </h1>
+                        <div className='w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin'></div>
                     </div>
 
                 ) : (
 
-                    <div className='grid grid-cols-4 justify-center p-10'>
+                    <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
 
                         {
-                            filteredData.map((each) => (
+                            filteredProducts.map((items) => (
 
-                                <div key={each.id}>
-
-                                    {
-                                        each.products.map((items, index) => (
-
-                                            <div key={index}>
-
-                                                <Card
-                                                    thumbnail={items.thumbnail}
-                                                    title={items.title}
-                                                    price={items.price}
-                                                    discountPercentage={items.discountPercentage}
-                                                />
-
-                                            </div>
-
-                                        ))
-                                    }
-
-                                </div>
+                                <Card
+                                    key={items.id}
+                                    thumbnail={items.thumbnail}
+                                    title={items.title}
+                                    price={items.price}
+                                    discountPercentage={items.discountPercentage}
+                                />
 
                             ))
                         }
